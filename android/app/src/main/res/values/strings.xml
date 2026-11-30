@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">قرعة الأصابع</string>
+    <string name="title_activity_main">قرعة الأصابع</string>
+    <string name="package_name">com.mahdi.qur3a</string>
+    <string name="custom_url_scheme">com.mahdi.qur3a</string>
+</resources>

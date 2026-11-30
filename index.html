@@ -13,10 +13,10 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap">
 <style>
+/* Readex Pro, self-hosted (variable font: one file per subset covers weights 400-700) */
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/readex-pro-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EEFF}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/readex-pro-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* VOICE   a party game for friends around one phone: quick, playful, nothing to read twice
    IDEA    a night game table: pick the game from three tokens, then the whole screen becomes the table
    PICTURE the live arena: a ring under each finger, countdown arcs, then the verdict drawn on the table
@@ -143,6 +143,10 @@ const rnd=n=>{const C=window.crypto;if(C&&C.getRandomValues){const a=new Uint32A
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const people=n=>n===2?'مشاركان':n<=10?n+' مشاركين':n+' مشاركًا';
 const fingersWord=n=>n<=10?n+' أصابع':n+' إصبعًا';
+// Native (Capacitor APK) helpers. On the website NATIVE is false and these do nothing.
+const CAP=window.Capacitor,NATIVE=!!CAP?.isNativePlatform?.();
+const nat=(plugin,method,opts)=>{if(!NATIVE)return;try{CAP.nativePromise(plugin,method,opts||{}).catch(()=>{})}catch(e){}};
+const haptic=style=>nat('Haptics','impact',{style});
 
 let mode='one',dur=2;
 try{const m=localStorage.getItem('qr-mode'),d=+localStorage.getItem('qr-dur');if(MODE_TEXT[m])mode=m;if(DURS.includes(d))dur=d}catch(e){}
@@ -217,7 +221,8 @@ function reveal(t){
   if(mode==='one'){winner=order[0];for(const f of act)if(f!==winner)f.dying=t}
   else if(mode==='order')order.forEach((f,i)=>{f.rank=i+1});
   else{const s=rnd(2);order.forEach((f,i)=>{f.team=(i+s)%2;f.seq=i})}
-  try{if(navigator.vibrate)navigator.vibrate(mode==='one'?[30,50,30]:35)}catch(e){}
+  if(NATIVE){if(mode==='one'){haptic('HEAVY');setTimeout(()=>haptic('HEAVY'),80)}else haptic('MEDIUM')}
+  else try{if(navigator.vibrate)navigator.vibrate(mode==='one'?[30,50,30]:35)}catch(e){}
   changed();
 }
 function frame(t){
@@ -288,8 +293,9 @@ function startGame(m){
   menu.hidden=true;game.hidden=false;
   try{if(location.hash!=='#play')history.pushState({play:1},'','#play')}catch(e){}
   resize();
+  nat('KeepAwake','keepAwake');
 }
-function toMenu(){reset();game.hidden=true;menu.hidden=false}
+function toMenu(){reset();game.hidden=true;menu.hidden=false;nat('KeepAwake','allowSleep')}
 
 cards.forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.m)));
 durBtns.forEach(b=>b.addEventListener('click',()=>{dur=+b.dataset.d;save();renderDur()}));
@@ -307,8 +313,13 @@ const ro=new ResizeObserver(resize);ro.observe(arena);
 if(location.hash==='#play'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 renderDur();
 if(document.fonts)document.fonts.ready.then(kick);
+// Android back button (APK only): in the game it acts like the رجوع button (ignored while fingers are down); on the menu it closes the app.
+if(NATIVE)try{CAP.nativeCallback('App','addListener',{eventName:'backButton'},()=>{
+  if(!game.hidden){if(down.size>0)return;if(location.hash==='#play')history.back();else toMenu()}
+  else nat('App','exitApp');
+})}catch(e){}
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator&&!window.Capacitor?.isNativePlatform?.())addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

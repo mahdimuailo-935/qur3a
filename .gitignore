@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Copy of the web files made by `npm run build:www`
+www/
+
+# Final APK copy
+release/
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+android/**/*.iml
+*.apk
+*.aab
+
+# Signing: NEVER commit these
+keystore.properties
+*.keystore
+*.jks
+
+# OS / editor
+.DS_Store
+Thumbs.db

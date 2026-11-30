@@ -1,0 +1,15 @@
+{
+  "appId": "com.mahdi.qur3a",
+  "appName": "قرعة الأصابع",
+  "webDir": "www",
+  "backgroundColor": "#15121d",
+  "android": {
+    "backgroundColor": "#15121d"
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK"
+    }
+  }
+}

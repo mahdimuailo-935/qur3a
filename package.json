@@ -1,0 +1,32 @@
+{
+  "name": "qur3a",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build:www": "node scripts/build-www.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mahdimuailo-935/qur3a.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/mahdimuailo-935/qur3a/issues"
+  },
+  "homepage": "https://github.com/mahdimuailo-935/qur3a#readme",
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor/android": "^8.4.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.4.3",
+    "@capacitor/haptics": "^8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.4.3"
+  },
+  "private": true
+}
